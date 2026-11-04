@@ -8,8 +8,9 @@ class Player :
     void Initialize() override;
     void Update() override;
     void Draw() override;
+    void Release() override;
 
 private:
-    int hModel;
+    int hModel_;
 };
 
