@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "Engine/Model.h"
 #include "Engine/Camera.h"
+#include "Engine/Input.h"
 
 Player::Player(GameObject* parent)
 	:GameObject(parent, "Player"), hModel_(-1)
@@ -15,11 +16,17 @@ Player::~Player()
 void Player::Initialize()
 {
 	hModel_ = Model::Load("Player.fbx");
-	
 }
 
 void Player::Update()
 {
+	XMFLOAT3 pos = transform_.position_;
+	if (Input::IsKey(DIK_W)) pos.z += 0.1f;
+	if (Input::IsKey(DIK_S)) pos.z -= 0.1f;
+	if (Input::IsKey(DIK_A)) pos.x -= 0.1f;
+	if (Input::IsKey(DIK_D)) pos.x += 0.1f;
+
+	transform_.position_ = pos;
 }
 
 void Player::Draw()

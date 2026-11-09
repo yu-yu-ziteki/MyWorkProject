@@ -16,11 +16,15 @@ void TestScene::Initialize()
 	XMFLOAT3 pPos = player->GetPosition();
 	pPos.y += 2.0f;
 	Camera::SetTarget(pPos);
+	
 }
 
 //XV
 void TestScene::Update()
 {
+	XMFLOAT3 pPos = player->GetPosition();
+	Camera::SetPosition(XMFLOAT3(pPos.x, pPos.y + 5.0f, pPos.z - 10.0f));
+	Camera::SetTarget(XMFLOAT3(pPos.x, pPos.y + 2.0f, pPos.z));
 }
 
 //•`‰æ
