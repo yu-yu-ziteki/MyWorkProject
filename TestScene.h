@@ -2,6 +2,8 @@
 #include "Engine/GameObject.h"
 #include "Player.h"
 #include "Ground.h"
+#include "Wall.h"
+#include <vector>
 
 //テストシーンを管理するクラス
 class TestScene : public GameObject
@@ -26,5 +28,8 @@ public:
 private:
 		Player* player_;
 		Ground* ground_;
+		std::vector<Wall*> walls_;
+
+		
 
 };

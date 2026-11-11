@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/GameObject.h"
+#include "Ground.h"
 class Player :
     public GameObject
 {
@@ -10,8 +11,10 @@ public:
     void Update() override;
     void Draw() override;
     void Release() override;
+    void OnCollision(GameObject* pTarget) override;
 
 private:
     int hModel_;
+    Ground* ground_;
 };
 

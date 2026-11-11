@@ -3,11 +3,15 @@
 #include "Engine/Camera.h"
 #include "Engine/Input.h"
 #include "Engine/SphereCollider.h"
+#include "Ground.h"
+#include "Engine/Debug.h"
+#include "Wall.h"
+
 
 Player::Player(GameObject* parent)
 	:GameObject(parent, "Player"), hModel_(-1)
 {
-	transform_.position_ = XMFLOAT3(0.0f,0.0f,0.0f);
+	transform_.position_ = XMFLOAT3(0.0f,2.0f,0.0f);
 }
 
 Player::~Player()
@@ -18,7 +22,7 @@ void Player::Initialize()
 {
 	hModel_ = Model::Load("Player.fbx");
 	AddCollider(new SphereCollider(XMFLOAT3(0.0f, 0.5f, 0.0f), 0.5f));
-	AddCollider(new SphereCollider(XMFLOAT3(0.0f, 1.5f, 0.0f), 0.5f));
+	//AddCollider(new SphereCollider(XMFLOAT3(0.0f, 1.5f, 0.0f), 0.5f));
 
 }
 
@@ -41,4 +45,15 @@ void Player::Draw()
 
 void Player::Release()
 {
+}
+
+void Player::OnCollision(GameObject* pTarget)
+{
+	if (pTarget->GetObjectName() == "Wall")
+	{
+		XMFLOAT3 targetPos = pTarget->GetPosition();
+		Wall* wall_;
+		XMFLOAT3 pSize = wall_->GetSize();
+
+	}
 }
