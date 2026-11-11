@@ -2,7 +2,8 @@
 #include "Engine/GameObject.h"
 class Player :
     public GameObject
-{public:
+{
+public:
     Player(GameObject* parent);
     ~Player();
     void Initialize() override;

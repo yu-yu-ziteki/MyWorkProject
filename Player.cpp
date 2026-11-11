@@ -2,6 +2,7 @@
 #include "Engine/Model.h"
 #include "Engine/Camera.h"
 #include "Engine/Input.h"
+#include "Engine/SphereCollider.h"
 
 Player::Player(GameObject* parent)
 	:GameObject(parent, "Player"), hModel_(-1)
@@ -16,6 +17,9 @@ Player::~Player()
 void Player::Initialize()
 {
 	hModel_ = Model::Load("Player.fbx");
+	AddCollider(new SphereCollider(XMFLOAT3(0.0f, 0.5f, 0.0f), 0.5f));
+	AddCollider(new SphereCollider(XMFLOAT3(0.0f, 1.5f, 0.0f), 0.5f));
+
 }
 
 void Player::Update()
