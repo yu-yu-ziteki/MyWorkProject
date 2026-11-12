@@ -10,6 +10,7 @@ public:
     void Update() override;
     void Draw() override;
     void Release() override;
+    int GetModelHandle() const { return hModel_; }
 
 private:
     int hModel_;
