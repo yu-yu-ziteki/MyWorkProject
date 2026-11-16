@@ -11,7 +11,7 @@
 Player::Player(GameObject* parent)
 	:GameObject(parent, "Player"), hModel_(-1)
 {
-	transform_.position_ = XMFLOAT3(0.0f,2.0f,0.0f);
+	transform_.position_ = XMFLOAT3(0.0f,10.0f,0.0f);
 }
 
 Player::~Player()

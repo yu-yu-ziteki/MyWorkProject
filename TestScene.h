@@ -4,6 +4,7 @@
 #include "Ground.h"
 #include "Wall.h"
 #include <vector>
+#include "CameraController.h"
 
 //テストシーンを管理するクラス
 class TestScene : public GameObject
@@ -29,7 +30,7 @@ private:
 		Player* player_;
 		Ground* ground_;
 		std::vector<Wall*> walls_;
-
+		CameraController* cameraController_;
 		
 
 };

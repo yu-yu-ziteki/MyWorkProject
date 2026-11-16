@@ -6,16 +6,18 @@
 #include "Engine/Text.h"
 class CameraController :
     public GameObject
-{
+{public:
 	CameraController(GameObject* parent);
 	~CameraController();
 	void Initialize() override;
 	void Update() override;
 	void Draw() override;
-
+	void Release() override;
 private:
 	XMFLOAT3 mousePos_;
 	Player* player_;
 	Text text_;
+	float angleX_;
+	float angleY_;
 };
 

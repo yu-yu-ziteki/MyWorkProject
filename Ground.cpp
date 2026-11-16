@@ -13,8 +13,8 @@ Ground::~Ground()
 
 void Ground::Initialize()
 {
-	hModel_ = Model::Load("Map.fbx");
-	AddCollider(new BoxCollider(XMFLOAT3(0.0f, -0.5f, 0.0f), XMFLOAT3(20.0f, 1.0f, 20.0f)));//床
+	hModel_ = Model::Load("map_re.fbx");
+	//AddCollider(new BoxCollider(XMFLOAT3(0.0f, -0.5f, 0.0f), XMFLOAT3(20.0f, 1.0f, 20.0f)));//床
 	transform_.scale_ = XMFLOAT3(10.0f, 10.0f, 10.0f);
 	transform_.position_ = XMFLOAT3(0.0f, -10.0f, 0.0f);
  

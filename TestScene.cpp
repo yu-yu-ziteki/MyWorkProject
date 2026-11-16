@@ -22,22 +22,23 @@ void TestScene::Initialize()
 		XMFLOAT3 position;
 		XMFLOAT3 size;
 	};
-	std::vector<WallInfo> wallInfos = {
+	/*std::vector<WallInfo> wallInfos = {
 		{XMFLOAT3(-7.0f, 3.0f, 0.0f),	XMFLOAT3(1.0f, 6.0f, 20.0f)},
 		{XMFLOAT3(0.0f, 3.0f, 7.0f),	XMFLOAT3(20.0f, 6.0f, 1.0f)},
 		{XMFLOAT3(4.1f, 2.0f, 3.0f),	XMFLOAT3(1.5f, 5.0f, 1.5f)},
 		{XMFLOAT3(-2.5f,1.0f, 4.0f),	XMFLOAT3(1.5f, 3.0f, 1.5f)},
 		{XMFLOAT3(5.7f, 2.0f, -4.0f),	XMFLOAT3(1.5f, 7.0f, 1.5f)},
 		{XMFLOAT3(-4.0f, 2.0f, -7.5f),	XMFLOAT3(1.5f, 4.0f, 1.5f)}
-	};
+	};*/
+	Instantiate<CameraController>(this);
 
-	for (const auto& info : wallInfos) {
+	/*for (const auto& info : wallInfos) {
 		Wall* wall = new Wall(this, info.position, info.size);
 		this->PushBackChild(wall);
 		wall->Initialize();
 
 		walls_.push_back(wall);
-	}
+	}*/
 	pPos.y += 2.0f;
 	Camera::SetTarget(pPos);
 	

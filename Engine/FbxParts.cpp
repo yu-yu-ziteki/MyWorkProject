@@ -445,7 +445,13 @@ void FbxParts::Draw(Transform& transform)
 		cb.world =		XMMatrixTranspose(transform.GetWorldMatrix());
 		cb.normalTrans =	XMMatrixTranspose(transform.matRotate_ * XMMatrixInverse(nullptr, transform.matScale_));
 		cb.ambient = pMaterial_[i].ambient;
-		cb.diffuse = pMaterial_[i].diffuse;
+		float power = 2.0f; 
+		cb.diffuse = XMFLOAT4(
+			pMaterial_[i].diffuse.x * power,
+			pMaterial_[i].diffuse.y * power,
+			pMaterial_[i].diffuse.z * power,
+			pMaterial_[i].diffuse.w
+		);
 		cb.speculer = pMaterial_[i].specular;
 		cb.shininess = pMaterial_[i].shininess;
 		cb.cameraPosition = XMFLOAT4(Camera::GetPosition().x, Camera::GetPosition().y, Camera::GetPosition().z, 0);
