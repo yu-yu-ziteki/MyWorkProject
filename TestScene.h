@@ -29,7 +29,6 @@ public:
 private:
 		Player* player_;
 		Ground* ground_;
-		std::vector<Wall*> walls_;
 		CameraController* cameraController_;
 		
 

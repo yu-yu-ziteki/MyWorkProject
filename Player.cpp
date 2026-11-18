@@ -11,7 +11,7 @@
 Player::Player(GameObject* parent)
 	:GameObject(parent, "Player"), hModel_(-1)
 {
-	transform_.position_ = XMFLOAT3(0.0f,10.0f,0.0f);
+	transform_.position_ = XMFLOAT3(0.0f,0.0f,0.0f);
 }
 
 Player::~Player()
@@ -21,7 +21,7 @@ Player::~Player()
 void Player::Initialize()
 {
 	hModel_ = Model::Load("Player.fbx");
-	AddCollider(new SphereCollider(XMFLOAT3(0.0f, 0.5f, 0.0f), 0.5f));
+	/*AddCollider(new SphereCollider(XMFLOAT3(0.0f, 0.5f, 0.0f), 0.5f));*/
 	//AddCollider(new SphereCollider(XMFLOAT3(0.0f, 1.5f, 0.0f), 0.5f));
 
 }
@@ -78,7 +78,7 @@ void Player::Update()
 
 		RayCastData rayDown;
 		rayDown.start = pos;
-		rayDown.start.y += 0.5f; // íåÇÃÇƒÇ¡ÇÿÇÒÇ…ìñÇΩÇÁÇ»Ç¢çÇÇ≥Ç©ÇÁê^â∫Ç÷
+		rayDown.start.y += 10.0f; 
 		rayDown.dir = { 0.0f, -1.0f, 0.0f };
 
 		Model::RayCast(hMapModel, &rayDown);
