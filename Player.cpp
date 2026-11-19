@@ -41,15 +41,16 @@ void Player::Update()
 	if (pGround != nullptr)
 	{
 		int hMapModel = pGround->GetModelHandle();
-		float playerRadius = 0.5f; // プレイヤーの体の厚み（半径）
+		float playerRadius = 0.5f;
 
-		// X軸方向の壁・柱判定
 		if (moveX != 0.0f)
 		{
 			RayCastData rayX;
 			rayX.start = pos;
-			rayX.start.y += 0.5f;
+			rayX.start.y += 1.0f;
 			rayX.dir = { (moveX > 0.0f) ? 1.0f : -1.0f, 0.0f, 0.0f };
+			rayX.dist = 99999.0f;
+			rayX.hit = FALSE;
 
 			Model::RayCast(hMapModel, &rayX);
 			if (!rayX.hit || rayX.dist > playerRadius)
@@ -58,13 +59,14 @@ void Player::Update()
 			}
 		}
 
-		// Z軸方向の壁・柱判定
 		if (moveZ != 0.0f)
 		{
 			RayCastData rayZ;
 			rayZ.start = pos;
-			rayZ.start.y += 0.5f;
+			rayZ.start.y += 1.0f; 
 			rayZ.dir = { 0.0f, 0.0f, (moveZ > 0.0f) ? 1.0f : -1.0f };
+			rayZ.dist = 99999.0f;
+			rayZ.hit = FALSE;
 
 			Model::RayCast(hMapModel, &rayZ);
 			if (!rayZ.hit || rayZ.dist > playerRadius)
@@ -73,21 +75,33 @@ void Player::Update()
 			}
 		}
 
-		//落下と床への接地判定
 		pos.y -= 0.1f;
 
 		RayCastData rayDown;
 		rayDown.start = pos;
-		rayDown.start.y += 10.0f; 
+		rayDown.start.y += 2.0f; 
 		rayDown.dir = { 0.0f, -1.0f, 0.0f };
+		rayDown.dist = 99999.0f;
+		rayDown.hit = FALSE;
 
 		Model::RayCast(hMapModel, &rayDown);
 		if (rayDown.hit)
 		{
-			pos.y = rayDown.start.y - rayDown.dist;
+			float groundY = rayDown.start.y - rayDown.dist;
+
+			Debug::Log("Hit! groundY = ");
+			Debug::Log(groundY, true);
+			
+			if (pos.y <= groundY)
+			{
+				pos.y = groundY;
+			}
+		}
+		else {
+			Debug::Log("No hit!", true);
+
 		}
 	}
-
 	transform_.position_ = pos;
 }
 
@@ -103,11 +117,4 @@ void Player::Release()
 
 void Player::OnCollision(GameObject* pTarget)
 {
-	/*if (pTarget->GetObjectName() == "Wall")
-	{
-		XMFLOAT3 targetPos = pTarget->GetPosition();
-		Wall* wall_;
-		XMFLOAT3 pSize = wall_->GetSize();
-
-	}*/
 }

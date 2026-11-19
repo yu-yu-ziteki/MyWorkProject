@@ -3,7 +3,7 @@
 #include "Player.h"
 #include "Engine/Camera.h"
 CameraController::CameraController(GameObject* parent)
-	:GameObject(parent, "CameraController"), mousePos_(0.0f, 0.0f, 0.0f), angleX_(0.0f), angleY_(0.0f)
+	:GameObject(parent, "CameraController"), mousePos_(0.0f, 0.0f, 0.0f), angleX_(0.0f), angleY_(0.0f), player_(nullptr)
 {
 }
 
