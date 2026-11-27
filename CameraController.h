@@ -13,6 +13,7 @@ class CameraController :
 	void Update() override;
 	void Draw() override;
 	void Release() override;
+	float GetAngleY()const{ return angleY_; }
 private:
 	XMFLOAT3 mousePos_;
 	Player* player_;

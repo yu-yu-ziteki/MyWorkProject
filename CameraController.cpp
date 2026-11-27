@@ -2,6 +2,9 @@
 #include "Engine/Text.h"
 #include "Player.h"
 #include "Engine/Camera.h"
+#include "Ground.h"
+#include "Engine/Debug.h"
+
 CameraController::CameraController(GameObject* parent)
 	:GameObject(parent, "CameraController"), mousePos_(0.0f, 0.0f, 0.0f), angleX_(0.0f), angleY_(0.0f), player_(nullptr)
 {
@@ -38,14 +41,42 @@ void CameraController::Update()
 	Camera::SetTarget(targetPos);
 	Camera::SetPosition(cameraPos); 
 
+	Ground* pGround = (Ground*)FindObject("Ground");
+	if (pGround != nullptr) {
+		RayCastData rayDown;
+		rayDown.start = pos;
+		rayDown.start.y += 2.0f;
+		rayDown.dir = { 0.0f, -1.0f, 0.0f };
+		rayDown.dist = 99999.0f;
+		rayDown.hit = FALSE;
+
+		Model::RayCast(hMapModel, &rayDown);
+		if (rayDown.hit)
+		{
+			float groundY = rayDown.start.y - rayDown.dist;
+
+			Debug::Log("Hit! groundY = ");
+			Debug::Log(groundY, true);
+
+			if (pos.y <= groundY)
+			{
+				pos.y = groundY;
+			}
+		}
+		else {
+			Debug::Log("No hit!", true);
+
+		}
+	}
+
 }
 
 void CameraController::Draw()
 {
-	text_.Draw(20, 20, "X = ");
-	text_.Draw(80, 20, angleX_);
-	text_.Draw(20, 50, "Y = ");
-	text_.Draw(80, 50, angleY_);
+	//text_.Draw(20, 20, "X = ");
+	//text_.Draw(80, 20, angleX_);
+	//text_.Draw(20, 50, "Y = ");
+	//text_.Draw(80, 50, angleY_);
 }
 
 void CameraController::Release()

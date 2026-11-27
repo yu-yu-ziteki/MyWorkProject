@@ -5,7 +5,7 @@
 #include "Engine/SphereCollider.h"
 #include "Ground.h"
 #include "Engine/Debug.h"
-#include "Wall.h"
+#include "CameraController.h"
 
 
 Player::Player(GameObject* parent)
@@ -28,15 +28,40 @@ void Player::Initialize()
 
 void Player::Update()
 {
+
 	XMFLOAT3 pos = transform_.position_;
+
+	float inputX = 0.0f;
+	float inputZ = 0.0f;
+
+	if (Input::IsKey(DIK_W)) inputZ += 0.1f;
+	if (Input::IsKey(DIK_S)) inputZ -= 0.1f;
+	if (Input::IsKey(DIK_A)) inputX -= 0.1f;
+	if (Input::IsKey(DIK_D)) inputX += 0.1f;
+
 	float moveX = 0.0f;
 	float moveZ = 0.0f;
 
-	if (Input::IsKey(DIK_W)) moveZ += 0.1f;
-	if (Input::IsKey(DIK_S)) moveZ -= 0.1f;
-	if (Input::IsKey(DIK_A)) moveX -= 0.1f;
-	if (Input::IsKey(DIK_D)) moveX += 0.1f;
+	if (inputX != 0.0f || inputZ != 0.0f)
+	{
+		XMVECTOR vecInput = XMVector3Normalize(XMVectorSet(inputX, 0.0f, inputZ, 0.0f));
 
+		float camAngleY = 0.0f;
+
+		CameraController* camCon = (CameraController*)FindObject("CameraController");
+		if (camCon != nullptr) {
+			camAngleY = camCon->GetAngleY();
+		}
+		XMMATRIX matRotY = XMMatrixRotationY(XMConvertToRadians(camAngleY));
+		XMVECTOR vecMove = XMVector3TransformNormal(vecInput, matRotY);
+
+		float speed = 0.2f;
+		moveX = XMVectorGetX(vecMove) * speed;
+		moveZ = XMVectorGetZ(vecMove) * speed;
+
+		float targetAngle = XMConvertToDegrees(atan2f(moveX, moveZ));
+		transform_.rotate_.y = targetAngle;
+	}
 	Ground* pGround = (Ground*)FindObject("Ground");
 	if (pGround != nullptr)
 	{
