@@ -41,7 +41,7 @@ void CameraController::Update()
 	Camera::SetTarget(targetPos);
 	Camera::SetPosition(cameraPos); 
 
-	Ground* pGround = (Ground*)FindObject("Ground");
+	/*Ground* pGround = (Ground*)FindObject("Ground");
 	if (pGround != nullptr) {
 		RayCastData rayDown;
 		rayDown.start = pos;
@@ -67,7 +67,7 @@ void CameraController::Update()
 			Debug::Log("No hit!", true);
 
 		}
-	}
+	}*/
 
 }
 
