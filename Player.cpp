@@ -62,6 +62,8 @@ void Player::Update()
 		float targetAngle = XMConvertToDegrees(atan2f(moveX, moveZ));
 		transform_.rotate_.y = targetAngle;
 	}
+
+
 	Ground* pGround = (Ground*)FindObject("Ground");
 	if (pGround != nullptr)
 	{

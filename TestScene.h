@@ -5,6 +5,8 @@
 #include "Wall.h"
 #include <vector>
 #include "CameraController.h"
+#include "Enemy.h"
+#include "Bullet.h"
 
 //テストシーンを管理するクラス
 class TestScene : public GameObject
@@ -30,6 +32,8 @@ private:
 		Player* player_;
 		Ground* ground_;
 		CameraController* cameraController_;
+		Enemy* enemy_;
+		Bullet* bullet_;
 		
 
 };

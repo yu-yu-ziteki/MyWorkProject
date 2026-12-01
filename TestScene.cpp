@@ -4,7 +4,6 @@
 #include "Ground.h"
 #include "CameraController.h"
 
-
 //コンストラクタ
 TestScene::TestScene(GameObject * parent)
 	: GameObject(parent, "TestScene"), player_(nullptr), ground_(nullptr),cameraController_(nullptr)
@@ -19,7 +18,10 @@ void TestScene::Initialize()
 	XMFLOAT3 pPos = player_->GetPosition();
 	ground_ = Instantiate<Ground>(this);	
 	Instantiate<CameraController>(this);
-
+	enemy_ = Instantiate<Enemy>(this);
+	for (int i = 0; i < 20; i++) {
+		bullet_ = Instantiate<Bullet>(this);
+	}
 }
 
 //更新
