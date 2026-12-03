@@ -26,14 +26,14 @@ HRESULT BillBoard::Load(std::string fileName)
 	};
 
 	// 頂点データ用バッファの設定
-	D3D11_BUFFER_DESC bd_vertex;
+	D3D11_BUFFER_DESC bd_vertex = {};
 	bd_vertex.ByteWidth = sizeof(vertices);
 	bd_vertex.Usage = D3D11_USAGE_DEFAULT;
 	bd_vertex.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 	bd_vertex.CPUAccessFlags = 0;
 	bd_vertex.MiscFlags = 0;
 	bd_vertex.StructureByteStride = 0;
-	D3D11_SUBRESOURCE_DATA data_vertex;
+	D3D11_SUBRESOURCE_DATA data_vertex = {};
 	data_vertex.pSysMem = vertices;
 	hr = Direct3D::pDevice_->CreateBuffer(&bd_vertex, &data_vertex, &pVertexBuffer_);
 	if (FAILED(hr))
@@ -47,7 +47,7 @@ HRESULT BillBoard::Load(std::string fileName)
 	int index[] = { 0,2,3, 0,1,2 };
 
 	// インデックスバッファを生成する
-	D3D11_BUFFER_DESC   bd;
+	D3D11_BUFFER_DESC   bd = {};
 	ZeroMemory(&bd, sizeof(bd));
 	bd.Usage = D3D11_USAGE_DEFAULT;
 	bd.ByteWidth = sizeof(index);
@@ -55,7 +55,7 @@ HRESULT BillBoard::Load(std::string fileName)
 	bd.CPUAccessFlags = 0;
 	bd.MiscFlags = 0;
 
-	D3D11_SUBRESOURCE_DATA InitData;
+	D3D11_SUBRESOURCE_DATA InitData = {};
 	InitData.pSysMem = index;
 	InitData.SysMemPitch = 0;
 	InitData.SysMemSlicePitch = 0;
@@ -66,7 +66,7 @@ HRESULT BillBoard::Load(std::string fileName)
 	}
 
 	//コンスタントバッファ作成
-	D3D11_BUFFER_DESC cb;
+	D3D11_BUFFER_DESC cb = {};
 	cb.ByteWidth = sizeof(CONSTANT_BUFFER);
 	cb.Usage = D3D11_USAGE_DYNAMIC;
 	cb.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
@@ -90,11 +90,11 @@ HRESULT BillBoard::Load(std::string fileName)
 void BillBoard::Draw(XMMATRIX matWorld, XMFLOAT4 color)
 {
 	//コンスタントバッファに渡す情報
-	CONSTANT_BUFFER cb;
+	CONSTANT_BUFFER cb = {};
 	cb.matWVP = XMMatrixTranspose(matWorld * Camera::GetViewMatrix() * Camera::GetProjectionMatrix());
 	cb.color = color;
 
-	D3D11_MAPPED_SUBRESOURCE pdata;
+	D3D11_MAPPED_SUBRESOURCE pdata = {};
 	Direct3D::pContext_->Map(pConstantBuffer_, 0, D3D11_MAP_WRITE_DISCARD, 0, &pdata);	// GPUからのデータアクセスを止める
 	memcpy_s(pdata.pData, pdata.RowPitch, (void*)(&cb), sizeof(cb));	// データを値を送る
 
