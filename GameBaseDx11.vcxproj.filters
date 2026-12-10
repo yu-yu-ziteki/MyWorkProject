@@ -100,6 +100,8 @@
     <ClCompile Include="CameraController.cpp" />
     <ClCompile Include="Ground.cpp" />
     <ClCompile Include="Wall.cpp" />
+    <ClCompile Include="Bullet.cpp" />
+    <ClCompile Include="Enemy.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -176,6 +178,8 @@
     <ClInclude Include="CameraController.h" />
     <ClInclude Include="Ground.h" />
     <ClInclude Include="Wall.h" />
+    <ClInclude Include="Bullet.h" />
+    <ClInclude Include="Enemy.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\Simple2D.hlsl">
