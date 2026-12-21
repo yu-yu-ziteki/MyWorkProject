@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/GameObject.h"
+#include "Engine/BillBoard.h"
 class Bullet :
     public GameObject
 {
@@ -13,9 +14,10 @@ public:
 
 private:
     int hModel_;
-     float randY_;
+     float randX_;
     float randZ_;
 	int flameCount_;
     XMFLOAT3 lightPos_;
+    BillBoard* pGlow_;
 };
 

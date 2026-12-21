@@ -5,6 +5,7 @@
 #include "Camera.h"
 FbxParts::POINT_LIGHT FbxParts::s_pointLights_[FbxParts::MAX_POINT_LIGHT] = {};
 int					  FbxParts::s_pointLightCount_ = 0;
+XMFLOAT4 FbxParts::s_emissive_ = XMFLOAT4(0.0f, 0.0f, 0.0f, 0.0f);
 
 //コンストラクタ
 FbxParts::FbxParts() :
@@ -458,6 +459,7 @@ void FbxParts::Draw(Transform& transform)
 			cb.pointLights[j] = s_pointLights_[j];
 		}
 		cb.pointLightCount = s_pointLightCount_;
+		cb.emissive = s_emissive_;
 
 
 		Direct3D::pContext_->Map(pConstantBuffer_, 0, D3D11_MAP_WRITE_DISCARD, 0, &pdata);	// GPUからのリソースアクセスを一時止める

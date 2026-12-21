@@ -33,6 +33,7 @@ cbuffer global
     PointLight g_pointLights[MAX_POINT_LIGHT];
     int g_pointLightCount;
     float3 g_countPadding;
+    float4 g_emissive; // 自己発光の色
 };
 
 //───────────────────────────────────────
@@ -140,7 +141,7 @@ float4 PS(VS_OUT inData) : SV_Target
     float4 totalPointLight = float4(0, 0, 0, 0);
     for (int i = 0; i < g_pointLightCount; i++)
     {
-        float toLight = g_pointLights[i].pos.xyz - inData.worldPos.xyz;
+        float3 toLight = g_pointLights[i].pos.xyz - inData.worldPos.xyz;
         float dist = length(toLight);
         float3 pLightDir = normalize(toLight);
 		
@@ -151,7 +152,9 @@ float4 PS(VS_OUT inData) : SV_Target
     }
 	//最終的な色
 	//return diffuse * shade + diffuse * ambient + speculer;
-	
-        return diffuse * shade + diffuse * ambient + speculer + totalPointLight;
+   float4 color = diffuse * shade + diffuse * ambient + speculer + totalPointLight;
+    color.rgb += g_emissive.rgb; // 自己発光の色を加算
+    color.a = 1.0f;
+    return color;
 	//		太陽光の明暗    +     影の底上げ    + ハイライト + ポイントライト
 }
