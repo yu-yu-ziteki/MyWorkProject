@@ -19,7 +19,7 @@ void TestScene::Initialize()
 	ground_ = Instantiate<Ground>(this);	
 	Instantiate<CameraController>(this);
 	enemy_ = Instantiate<Enemy>(this);
-	for (int i = 0; i < 1; i++) {
+	for (int i = 0; i < 5; i++) {
 		bullet_ = Instantiate<Bullet>(this);
 	}
 }

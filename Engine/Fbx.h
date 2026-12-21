@@ -38,7 +38,7 @@ class Fbx
 	FbxManager* pFbxManager_;
 
 	//FBXファイルのシーン（Mayaで作ったすべての物体）を扱う
-	FbxScene*	pFbxScene_;
+	FbxScene* pFbxScene_;
 
 
 	// アニメーションのフレームレート
@@ -57,7 +57,7 @@ class Fbx
 	//ノードの中身を調べる
 	//引数：pNode		調べるノード
 	//引数：pPartsList	パーツのリスト
-	void CheckNode(FbxNode* pNode, std::vector<FbxParts*> *pPartsList);
+	void CheckNode(FbxNode* pNode, std::vector<FbxParts*>* pPartsList);
 
 
 
@@ -85,7 +85,6 @@ public:
 
 	//レイキャスト（レイを飛ばして当たり判定）
 	//引数：data	必要なものをまとめたデータ
-	void RayCast(RayCastData *data);
+	void RayCast(RayCastData* data);
 
 };
-
