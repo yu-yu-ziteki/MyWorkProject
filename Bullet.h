@@ -16,5 +16,6 @@ private:
      float randY_;
     float randZ_;
 	int flameCount_;
+    XMFLOAT3 lightPos_;
 };
 

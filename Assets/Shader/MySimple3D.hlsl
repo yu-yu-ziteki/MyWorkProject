@@ -8,6 +8,15 @@ SamplerState	g_sampler : register(s0);	//サンプラー
  // コンスタントバッファ
 // DirectX 側から送信されてくる、ポリゴン頂点以外の諸情報の定義
 //───────────────────────────────────────
+#define MAX_POINT_LIGHT 16
+
+struct PointLight
+{
+    float4 pos;
+    float4 color;
+    float range;
+    float3 padding;
+};
 cbuffer global
 {
 	float4x4	g_matWVP;			// ワールド・ビュー・プロジェクションの合成行列
@@ -20,7 +29,10 @@ cbuffer global
 	float4		g_vecCameraPosition;// 視点（カメラの位置）
 	float		g_shuniness;		// ハイライトの強さ（テカリ具合）
 	bool		g_isTexture;		// テクスチャ貼ってあるかどうか
-
+	
+    PointLight g_pointLights[MAX_POINT_LIGHT];
+    int g_pointLightCount;
+    float3 g_countPadding;
 };
 
 //───────────────────────────────────────
@@ -28,10 +40,11 @@ cbuffer global
 //───────────────────────────────────────
 struct VS_OUT
 {
-	float4 pos    : SV_POSITION;	//位置
-	float4 normal : TEXCOORD2;		//法線
-	float2 uv	  : TEXCOORD0;		//UV座標
-	float4 eye	  : TEXCOORD1;		//視線
+	float4 pos		: SV_POSITION;	//位置
+	float4 normal	: TEXCOORD2;		//法線
+	float2 uv		: TEXCOORD0;		//UV座標
+	float4 eye		: TEXCOORD1;		//視線
+    float4 worldPos : TEXCOORD3;    //ワールド座標をPSへ渡す
 };
 
 //───────────────────────────────────────
@@ -51,9 +64,10 @@ VS_OUT VS(float4 pos : POSITION, float4 Normal : NORMAL, float2 Uv : TEXCOORD)
 	Normal = mul(Normal, g_matNormalTrans);		//オブジェクトが変形すれば法線も変形
 	outData.normal = Normal;		//これをピクセルシェーダーへ
 
-	//視線ベクトル（ハイライトの計算に必要
+	//視線ベクトル（ハイライトの計算に必要)
 	float4 worldPos = mul(pos, g_matWorld);					//ローカル座標にワールド行列をかけてワールド座標へ
 	outData.eye = normalize(g_vecCameraPosition - worldPos);	//視点から頂点位置を引き算し視線を求めてピクセルシェーダーへ
+    outData.worldPos = worldPos;
 
 	//UV「座標
 	outData.uv = Uv;	//そのままピクセルシェーダーへ
@@ -68,6 +82,7 @@ VS_OUT VS(float4 pos : POSITION, float4 Normal : NORMAL, float2 Uv : TEXCOORD)
 //───────────────────────────────────────
 float4 PS(VS_OUT inData) : SV_Target
 {
+   // return float4(1,0,0,1);  //確認用
 	//ライトの向き
 	float4 lightDir = g_vecLightDir;	//グルーバル変数は変更できないので、いったんローカル変数へ
 	lightDir = normalize(lightDir);	//向きだけが必要なので正規化
@@ -106,6 +121,37 @@ float4 PS(VS_OUT inData) : SV_Target
 		speculer = pow(saturate(dot(R, inData.eye)), g_shuniness) * g_vecSpeculer;	//ハイライトを求める
 	}
 
+	//ポイントライトの計算
+	//ピクセルからライトへ向かうベクトルと距離を求める
+ //   float3 toLight = g_pointLightPos.xyz - inData.worldPos.xyz;
+ //   float dist = length(toLight);	//ライトまでの距離
+ //   float3 pLightDir = normalize(toLight); //ライトへの向き(長さ1)
+	
+	////距離による減衰(近ければ1.0、rangne以上離れると0.0)
+ //   float attenuation = saturate(1.0 - dist / g_pointLightRange);
+ //   attenuation = attenuation * attenuation;
+	
+	////面の向きと野菜遺跡で光の当たり具合を計算
+ //   float pShade = saturate(dot(inData.normal.xyz, pLightDir));
+	
+	////最終的な寄与色
+ //   float4 pointLight = diffuse * g_pointLightColor * pShade * attenuation;
+	
+    float4 totalPointLight = float4(0, 0, 0, 0);
+    for (int i = 0; i < g_pointLightCount; i++)
+    {
+        float toLight = g_pointLights[i].pos.xyz - inData.worldPos.xyz;
+        float dist = length(toLight);
+        float3 pLightDir = normalize(toLight);
+		
+        float attenuation = saturate(1.0 - dist / g_pointLights[i].range);
+        attenuation = attenuation * attenuation;
+        float pShade = saturate(dot(inData.normal.xyz, pLightDir));
+        totalPointLight += diffuse * g_pointLights[i].color * pShade * attenuation;
+    }
 	//最終的な色
-	return diffuse * shade + diffuse * ambient + speculer;
+	//return diffuse * shade + diffuse * ambient + speculer;
+	
+        return diffuse * shade + diffuse * ambient + speculer + totalPointLight;
+	//		太陽光の明暗    +     影の底上げ    + ハイライト + ポイントライト
 }
