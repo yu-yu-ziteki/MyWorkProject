@@ -14,7 +14,14 @@ namespace Direct3D
 
 	//【レンダーターゲットビュー】
 	//描画したいものと、描画先（上でいう画用紙）の橋渡しをするもの
-	ID3D11RenderTargetView* pRenderTargetView_ = nullptr;
+	ID3D11RenderTargetView*		pRenderTargetView_	= nullptr;
+
+
+	ID3D11Texture2D*			pSceneTex_			= nullptr;
+	ID3D11RenderTargetView*		pSceneRTV_			= nullptr;
+	ID3D11ShaderResourceView*	pSceneSRV_			= nullptr;
+	ID3D11SamplerState*			pPostSampler_		= nullptr;
+	ID3D11RenderTargetView*		pCurrentRTV_		= nullptr;
 
 	//【デプスステンシル】
 	//Zバッファ法を用いて、3D物体の前後関係を正しく表示するためのもの
@@ -148,6 +155,41 @@ namespace Direct3D
 		pDevice_->CreateTexture2D(&descDepth, NULL, &pDepthStencil);
 		pDevice_->CreateDepthStencilView(pDepthStencil, NULL, &pDepthStencilView);
 
+		//----------
+		D3D11_TEXTURE2D_DESC texDesc = {};
+		texDesc.Width = screenWidth;
+		texDesc.Height = screenHeight;
+		texDesc.MipLevels = 1;
+		texDesc.ArraySize = 1;
+		texDesc.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;
+		texDesc.SampleDesc.Count = 1;
+		texDesc.SampleDesc.Quality = 0;
+		texDesc.Usage = D3D11_USAGE_DEFAULT;
+		texDesc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+
+		hr = pDevice_->CreateTexture2D(&texDesc, nullptr, &pSceneTex_);
+		if (FAILED(hr)) return hr;
+
+		hr = pDevice_->CreateRenderTargetView(pSceneTex_, nullptr, &pSceneRTV_);
+		if (FAILED(hr)) return hr;
+
+		hr = pDevice_->CreateShaderResourceView(pSceneTex_, nullptr, &pSceneSRV_);
+		if (FAILED(hr)) return hr;
+
+		// 画面端をにじませた時に反対側の色が回り込まないよう CLAMP にする
+		D3D11_SAMPLER_DESC sampDesc = {};
+		sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+		sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+		sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+		sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+		sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+		sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
+
+		hr = pDevice_->CreateSamplerState(&sampDesc, &pPostSampler_);
+		if (FAILED(hr)) return hr;
+
+		pCurrentRTV_ = pRenderTargetView_;
+		//-------------
 
 		//深度テストを行う深度ステンシルステートの作成
 		{
@@ -379,8 +421,6 @@ namespace Direct3D
 			};
 			pDevice_->CreateInputLayout(layout, 3, pCompileVS->GetBufferPointer(), pCompileVS->GetBufferSize(), &shaderBundle[SHADER_MY_3D].pVertexLayout);
 
-
-			//シェーダーが無事作成できたので、コンパイルしたやつはいらない
 			pCompileVS->Release();
 			pCompilePS->Release();
 
@@ -390,6 +430,26 @@ namespace Direct3D
 			rdc.FillMode = D3D11_FILL_SOLID;
 			rdc.FrontCounterClockwise = FALSE;	//反時計回りは表面じゃない
 			pDevice_->CreateRasterizerState(&rdc, &shaderBundle[SHADER_MY_3D].pRasterizerState);
+		}
+
+		//POST EFFECT
+		{
+			ID3DBlob* pCompileVS = nullptr;
+			D3DCompileFromFile(L"Shader/PostEffect.hlsl", nullptr, nullptr, "VS", "vs_5_0", NULL, 0, &pCompileVS, nullptr);
+			pDevice_->CreateVertexShader(pCompileVS->GetBufferPointer(), pCompileVS->GetBufferSize(), nullptr, &shaderBundle[SHADER_POST].pVertexShader);
+
+			ID3DBlob* pCompilePS = nullptr;
+			D3DCompileFromFile(L"Shader/PostEffect.hlsl", nullptr, nullptr, "PS", "ps_5_0", NULL, 0, &pCompilePS, nullptr);
+			pDevice_->CreatePixelShader(pCompilePS->GetBufferPointer(), pCompilePS->GetBufferSize(), nullptr, &shaderBundle[SHADER_POST].pPixelShader);
+
+			pCompileVS->Release();
+			pCompilePS->Release();
+
+			D3D11_RASTERIZER_DESC rdc = {};
+			rdc.CullMode = D3D11_CULL_NONE;
+			rdc.FillMode = D3D11_FILL_SOLID;
+			rdc.FrontCounterClockwise = FALSE;
+			pDevice_->CreateRasterizerState(&rdc, &shaderBundle[SHADER_POST].pRasterizerState); 
 		}
 
 	}
@@ -422,15 +482,15 @@ namespace Direct3D
 		if (NULL == pDevice_) return;
 		if (NULL == pContext_) return;
 		if (NULL == pRenderTargetView_) return;
+		if (NULL == pSceneRTV_) return;
 		if (NULL == pSwapChain_) return;
 
-		//背景の色
-		float clearColor[4] = { 0.1f, 0.2f, 0.2f, 1.0f };//R,G,B,A
+		// 描画先を「裏キャンバス」に切り替えてクリア
+		pCurrentRTV_ = pSceneRTV_;
+		pContext_->OMSetRenderTargets(1, &pSceneRTV_, pDepthStencilView);
 
-		//画面をクリア
-		pContext_->ClearRenderTargetView(pRenderTargetView_, clearColor);
-
-		//深度バッファクリア
+		float clearColor[4] = { 0.05f, 0.05f, 0.1f, 1.0f }; // 暗めの背景
+		pContext_->ClearRenderTargetView(pSceneRTV_, clearColor);
 		pContext_->ClearDepthStencilView(pDepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);
 	}
 
@@ -438,7 +498,25 @@ namespace Direct3D
 	//描画終了
 	void EndDraw()
 	{
-		//スワップ（バックバッファを表に表示する）
+		//描画先を本来の画面（バックバッファ）に戻す（深度バッファは不要なので nullptr）
+		pCurrentRTV_ = pRenderTargetView_;
+		pContext_->OMSetRenderTargets(1, &pRenderTargetView_, nullptr);
+
+		//ポストエフェクト用シェーダー・通常ブレンドに切り替え
+		SetShader(SHADER_POST);
+		SetBlendMode(BLEND_DEFAULT);
+
+		//裏キャンバスをテクスチャとして渡して全画面に1枚描く
+		pContext_->PSSetShaderResources(0, 1, &pSceneSRV_);
+		pContext_->PSSetSamplers(0, 1, &pPostSampler_);
+		pContext_->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		pContext_->Draw(3, 0);
+
+		//次フレームで裏キャンバスへ書き込めるよう、SRVの紐付けを外す
+		ID3D11ShaderResourceView* nullSRV = nullptr;
+		pContext_->PSSetShaderResources(0, 1, &nullSRV);
+
+		//画面に表示
 		pSwapChain_->Present(0, 0);
 	}
 
@@ -446,6 +524,10 @@ namespace Direct3D
 	//開放処理
 	void Release()
 	{
+		SAFE_RELEASE(pPostSampler_);
+		SAFE_RELEASE(pSceneSRV_);
+		SAFE_RELEASE(pSceneRTV_);
+		SAFE_RELEASE(pSceneTex_);
 		SAFE_RELEASE(pDepthStencil);
 		SAFE_RELEASE(pDepthStencilView);
 		SAFE_RELEASE(pRenderTargetView_);
@@ -537,13 +619,13 @@ namespace Direct3D
 		if (isWrite)
 		{
 			//Zバッファ（デプスステンシルを指定する）
-			pContext_->OMSetRenderTargets(1, &pRenderTargetView_, pDepthStencilView);
+			pContext_->OMSetRenderTargets(1, &pCurrentRTV_, pDepthStencilView);
 		}
 
 		//OFF
 		else
 		{
-			pContext_->OMSetRenderTargets(1, &pRenderTargetView_, nullptr);
+			pContext_->OMSetRenderTargets(1, &pCurrentRTV_, nullptr);
 		}
 	}
 

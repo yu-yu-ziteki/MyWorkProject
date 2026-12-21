@@ -34,6 +34,7 @@ namespace Direct3D
 		SHADER_UNLIT,
 		SHADER_BILLBOARD,
 		SHADER_MY_3D,
+		SHADER_POST,
 		SHADER_MAX
 	};	//3タイプ（3D用、2D用、当たり判定枠表示用）
 	struct SHADER_BUNDLE

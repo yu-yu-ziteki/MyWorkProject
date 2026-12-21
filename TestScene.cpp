@@ -3,6 +3,7 @@
 #include "Engine/Camera.h"
 #include "Ground.h"
 #include "CameraController.h"
+#include "Engine/FbxParts.h"
 
 //コンストラクタ
 TestScene::TestScene(GameObject * parent)
@@ -27,6 +28,7 @@ void TestScene::Initialize()
 //更新
 void TestScene::Update()
 {
+	FbxParts::ClearPointLights();
 }
 
 //描画

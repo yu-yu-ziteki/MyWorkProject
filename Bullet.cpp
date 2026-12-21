@@ -28,10 +28,9 @@ void Bullet::Initialize()
 
 void Bullet::Update()
 {
-	FbxParts::ClearPointLights();
+
 	transform_.position_.x -= 0.05f;
 	lightPos_ = transform_.position_;
-	//FbxParts::ClearPointLights();
 	FbxParts::AddPointLight(
 		lightPos_,
 		{ 5.0f, 1.0f, 5.0f, 0.0f },
@@ -70,4 +69,10 @@ void Bullet::Draw()
 
 void Bullet::Release()
 {
+	if (pGlow_) {
+		pGlow_->Release();
+		delete pGlow_;
+		pGlow_ = nullptr;
+
+	}
 }
