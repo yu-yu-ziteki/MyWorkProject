@@ -171,7 +171,7 @@ public:
 	static int		   s_pointLightCount_;
 
 	static XMFLOAT4 s_emissive_;
-	static void SetEmissive(XMFLOAT4 color) { s_emissive_ = color; }\
+	static void SetEmissive(XMFLOAT4 color) { s_emissive_ = color; }
 
 	static void ClearPointLights()
 	{

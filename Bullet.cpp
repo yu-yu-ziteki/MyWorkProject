@@ -4,9 +4,10 @@
 #include "Engine/Direct3D.h"
 #include "Engine/FbxParts.h"
 #include "Engine/Camera.h"
+#include "Player.h"
 
 Bullet::Bullet(GameObject* parent)
-	:GameObject(parent, "Bullet"), hModel_(-1), flameCount_(0), pGlow_(nullptr)
+	:GameObject(parent, "Bullet"), hModel_(-1), flameCount_(0), pGlow_(nullptr), lightPos_(0.0f, 0.0f, 0.0f)
 {
 }
 
